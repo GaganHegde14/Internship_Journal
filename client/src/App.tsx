@@ -1,11 +1,12 @@
-﻿import { Page, PageSection, Title } from '@patternfly/react-core'
+﻿import { Page } from '@patternfly/react-core'
+import JournalHeader from './components/JournalHeader'
+import MeetingsSection from './components/MeetingsSection'
 
 function App() {
   return (
-    <Page>
-      <PageSection>
-        <Title headingLevel="h1">Personal Activity Journal</Title>
-      </PageSection>
+    <Page sidebar={null}>
+      <JournalHeader title="Personal Activity Journal" />
+      <MeetingsSection />
     </Page>
   )
 }
