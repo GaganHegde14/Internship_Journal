@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Button,
   Card,
@@ -13,6 +13,7 @@ import {
 } from '@patternfly/react-core'
 import MeetingForm from './MeetingForm'
 import type { Meeting } from './MeetingForm'
+import { createRecord, listRecords } from '../api'
 
 const meetingsStorageKey = 'personal-activity-journal-meetings'
 
@@ -31,11 +32,24 @@ function MeetingsSection() {
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [meetings, setMeetings] = useState<Meeting[]>(readMeetings)
   const [searchText, setSearchText] = useState('')
+  const [loadError, setLoadError] = useState('')
 
-  function saveMeeting(meeting: Meeting) {
+  useEffect(() => {
+    listRecords<Meeting>('meetings')
+      .then(setMeetings)
+      .catch(() => setLoadError('Meetings could not be loaded from the API.'))
+  }, [])
+
+  async function saveMeeting(meeting: Meeting) {
     const updatedMeetings = [meeting, ...meetings]
-    setMeetings(updatedMeetings)
-    localStorage.setItem(meetingsStorageKey, JSON.stringify(updatedMeetings))
+    try {
+      const savedMeeting = await createRecord<Meeting>('meetings', meeting)
+      setMeetings((currentMeetings) => [savedMeeting, ...currentMeetings])
+    } catch {
+      // Keep the temporary fallback while the API is unavailable locally.
+      setMeetings(updatedMeetings)
+      localStorage.setItem(meetingsStorageKey, JSON.stringify(updatedMeetings))
+    }
     setIsFormOpen(false)
   }
 
@@ -78,7 +92,7 @@ function MeetingsSection() {
               {matchingMeetings.length === 0 ? (
                 <StackItem>
                   <Content>
-                    <Content component="p">No meetings found.</Content>
+                    <Content component="p">{loadError || 'No meetings found.'}</Content>
                     <Content component="p">Keep track of who you met, what you discussed, and the next steps.</Content>
                   </Content>
                 </StackItem>

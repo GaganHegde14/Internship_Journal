@@ -4,14 +4,14 @@ A personal journal built with React, TypeScript, Vite, PatternFly, Express, and 
 
 Run all commands from the Project folder.
 
-## Start the client
+## Start the application
 
 ~~~sh
 npm ci
 npm run dev
 ~~~
 
-Open http://127.0.0.1:5173.
+The single dev command starts both the Express API and Vite client. Open http://127.0.0.1:5173.
 
 ## Start the backend
 
@@ -19,12 +19,6 @@ Create a local .env file from .env.example if needed, then add the Atlas connect
 
 ~~~powershell
 Copy-Item .env.example .env
-~~~
-
-Start the API in watch mode:
-
-~~~sh
-npm run dev:server
 ~~~
 
 The API starts at http://127.0.0.1:3001. Verify the health endpoint:
@@ -41,6 +35,8 @@ npm run start:server
 ~~~
 
 The server reads MongoDB settings from the ignored .env file. Never commit that file.
+
+Submitted meetings, work entries, and future tasks are stored in the Internship_journal database inside the Internship_data collection. Each document includes a recordType field so the three resource types can share this collection.
 
 ## Client unit tests
 

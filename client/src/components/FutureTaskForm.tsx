@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { FormEvent } from 'react'
 import {
   ActionGroup,
   Button,
@@ -12,17 +13,40 @@ import {
 
 interface FutureTaskFormProps {
   onCancel: () => void
+  onSave: (task: FutureTask) => void | Promise<void>
 }
 
-function FutureTaskForm({ onCancel }: FutureTaskFormProps) {
+export interface FutureTask {
+  id: string
+  title: string
+  details: string
+  deadline: string
+  status: 'planned' | 'done'
+  createdAt: string
+}
+
+function FutureTaskForm({ onCancel, onSave }: FutureTaskFormProps) {
   // The draft stays local until task storage is connected.
   const [title, setTitle] = useState('')
   const [details, setDetails] = useState('')
   const [deadline, setDeadline] = useState('')
   const [status, setStatus] = useState('planned')
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!title.trim() || !deadline) return
+    void onSave({
+      id: crypto.randomUUID(),
+      title: title.trim(),
+      details: details.trim(),
+      deadline,
+      status: status as FutureTask['status'],
+      createdAt: new Date().toISOString(),
+    })
+  }
+
   return (
-    <Form onSubmit={(event) => event.preventDefault()}>
+    <Form onSubmit={handleSubmit}>
       <FormGroup label="Task title" fieldId="task-title" isRequired>
         <TextInput
           id="task-title"
