@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import MeetingsSection from './MeetingsSection'
 import type { Meeting } from './MeetingForm'
 
@@ -20,6 +20,7 @@ function makeMeeting(index: number): Meeting {
 
 afterEach(() => {
   localStorage.clear()
+  vi.unstubAllGlobals()
 })
 
 describe('MeetingsSection', () => {
@@ -54,5 +55,28 @@ describe('MeetingsSection', () => {
 
     expect(screen.getByText('Meeting 4')).toBeInTheDocument()
     expect(screen.queryByText('Meeting 1')).not.toBeInTheDocument()
+  })
+
+  it('shows a success toast after the API saves a meeting', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async (_url: string, options?: RequestInit) => ({
+        ok: true,
+        json: async () =>
+          options?.method === 'POST'
+            ? { item: makeMeeting(5) }
+            : { items: [] },
+      })),
+    )
+    const user = userEvent.setup()
+    render(<MeetingsSection />)
+
+    await user.click(screen.getByRole('button', { name: 'Add meeting' }))
+    await user.type(screen.getByRole('textbox', { name: 'Meeting title' }), 'Meeting 5')
+    await user.type(screen.getByLabelText('Meeting date'), '2026-12-05')
+    await user.type(screen.getByRole('textbox', { name: 'Participants' }), 'Person 5')
+    await user.click(screen.getByRole('button', { name: 'Save meeting' }))
+
+    await waitFor(() => expect(screen.getByText('Meeting saved successfully.')).toBeInTheDocument())
   })
 })
