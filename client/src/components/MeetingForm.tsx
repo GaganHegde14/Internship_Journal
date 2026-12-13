@@ -34,6 +34,9 @@ function MeetingForm({ onCancel, onSave }: MeetingFormProps) {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    // PatternFly forms disable browser validation, so check required values here.
+    if (!title.trim() || !meetingDate || !participants.trim()) return
+
     onSave({
       id: crypto.randomUUID(),
       title: title.trim(),
@@ -59,6 +62,7 @@ function MeetingForm({ onCancel, onSave }: MeetingFormProps) {
       <FormGroup label="Meeting date" fieldId="meeting-date" isRequired>
         <TextInput
           id="meeting-date"
+          aria-label="Meeting date"
           isRequired
           type="date"
           value={meetingDate}
