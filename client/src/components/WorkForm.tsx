@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { FormEvent } from 'react'
 import {
   ActionGroup,
   Button,
@@ -12,9 +13,21 @@ import {
 
 interface WorkFormProps {
   onCancel: () => void
+  onSave: (entry: WorkEntry) => void | Promise<void>
 }
 
-function WorkForm({ onCancel }: WorkFormProps) {
+export interface WorkEntry {
+  id: string
+  title: string
+  workDate: string
+  status: 'in_progress' | 'done'
+  activity: string
+  approach: string
+  result: string
+  createdAt: string
+}
+
+function WorkForm({ onCancel, onSave }: WorkFormProps) {
   // The draft stays inside this form until a save flow is connected.
   const [title, setTitle] = useState('')
   const [workDate, setWorkDate] = useState('')
@@ -23,8 +36,23 @@ function WorkForm({ onCancel }: WorkFormProps) {
   const [approach, setApproach] = useState('')
   const [result, setResult] = useState('')
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!title.trim() || !workDate || !activity.trim()) return
+    void onSave({
+      id: crypto.randomUUID(),
+      title: title.trim(),
+      workDate,
+      status: status as WorkEntry['status'],
+      activity: activity.trim(),
+      approach: approach.trim(),
+      result: result.trim(),
+      createdAt: new Date().toISOString(),
+    })
+  }
+
   return (
-    <Form onSubmit={(event) => event.preventDefault()}>
+    <Form onSubmit={handleSubmit}>
       <FormGroup label="Work title" fieldId="work-title" isRequired>
         <TextInput
           id="work-title"
