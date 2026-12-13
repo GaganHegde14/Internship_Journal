@@ -1,25 +1,33 @@
 import { useEffect, useState } from 'react'
-import { Button, Card, CardBody, CardTitle, Content, PageSection, Stack, StackItem, Title } from '@patternfly/react-core'
+import { AlertVariant, Button, Card, CardBody, CardTitle, Content, PageSection, Stack, StackItem, Title } from '@patternfly/react-core'
 import FutureTaskForm from './FutureTaskForm'
 import type { FutureTask } from './FutureTaskForm'
 import { createRecord, listRecords } from '../api'
+import ToastMessage from './ToastMessage'
 
 function FutureTasksSection() {
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [tasks, setTasks] = useState<FutureTask[]>([])
+  const [toast, setToast] = useState<{ message: string; variant: AlertVariant } | null>(null)
 
   useEffect(() => {
     listRecords<FutureTask>('tasks').then(setTasks).catch(() => undefined)
   }, [])
 
   async function saveFutureTask(task: FutureTask) {
-    const savedTask = await createRecord<FutureTask>('tasks', task)
-    setTasks((currentTasks) => [savedTask, ...currentTasks])
-    setIsFormOpen(false)
+    try {
+      const savedTask = await createRecord<FutureTask>('tasks', task)
+      setTasks((currentTasks) => [savedTask, ...currentTasks])
+      setIsFormOpen(false)
+      setToast({ message: 'Future task saved successfully.', variant: AlertVariant.success })
+    } catch {
+      setToast({ message: 'Future task could not be saved.', variant: AlertVariant.danger })
+    }
   }
 
   return (
     <PageSection aria-labelledby="future-tasks-heading">
+      {toast && <ToastMessage {...toast} onClose={() => setToast(null)} />}
       <Card>
         <CardTitle>
           <Title headingLevel="h2" id="future-tasks-heading">

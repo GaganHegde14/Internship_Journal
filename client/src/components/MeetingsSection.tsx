@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   Button,
+  AlertVariant,
   Card,
   CardBody,
   CardTitle,
@@ -14,6 +15,7 @@ import {
 import MeetingForm from './MeetingForm'
 import type { Meeting } from './MeetingForm'
 import { createRecord, listRecords } from '../api'
+import ToastMessage from './ToastMessage'
 
 const meetingsStorageKey = 'personal-activity-journal-meetings'
 
@@ -33,6 +35,7 @@ function MeetingsSection() {
   const [meetings, setMeetings] = useState<Meeting[]>(readMeetings)
   const [searchText, setSearchText] = useState('')
   const [loadError, setLoadError] = useState('')
+  const [toast, setToast] = useState<{ message: string; variant: AlertVariant } | null>(null)
 
   useEffect(() => {
     listRecords<Meeting>('meetings')
@@ -45,10 +48,12 @@ function MeetingsSection() {
     try {
       const savedMeeting = await createRecord<Meeting>('meetings', meeting)
       setMeetings((currentMeetings) => [savedMeeting, ...currentMeetings])
+      setToast({ message: 'Meeting saved successfully.', variant: AlertVariant.success })
     } catch {
       // Keep the temporary fallback while the API is unavailable locally.
       setMeetings(updatedMeetings)
       localStorage.setItem(meetingsStorageKey, JSON.stringify(updatedMeetings))
+      setToast({ message: 'Meeting saved locally. The API is unavailable.', variant: AlertVariant.warning })
     }
     setIsFormOpen(false)
   }
@@ -67,6 +72,7 @@ function MeetingsSection() {
 
   return (
     <PageSection aria-labelledby="meetings-heading">
+      {toast && <ToastMessage {...toast} onClose={() => setToast(null)} />}
       <Card>
         <CardTitle>
           <Title headingLevel="h2" id="meetings-heading">

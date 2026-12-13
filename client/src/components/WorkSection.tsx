@@ -1,25 +1,33 @@
 import { useEffect, useState } from 'react'
-import { Button, Card, CardBody, CardTitle, Content, PageSection, Stack, StackItem, Title } from '@patternfly/react-core'
+import { AlertVariant, Button, Card, CardBody, CardTitle, Content, PageSection, Stack, StackItem, Title } from '@patternfly/react-core'
 import WorkForm from './WorkForm'
 import type { WorkEntry } from './WorkForm'
 import { createRecord, listRecords } from '../api'
+import ToastMessage from './ToastMessage'
 
 function WorkSection() {
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [entries, setEntries] = useState<WorkEntry[]>([])
+  const [toast, setToast] = useState<{ message: string; variant: AlertVariant } | null>(null)
 
   useEffect(() => {
     listRecords<WorkEntry>('work-entries').then(setEntries).catch(() => undefined)
   }, [])
 
   async function saveWorkEntry(entry: WorkEntry) {
-    const savedEntry = await createRecord<WorkEntry>('work-entries', entry)
-    setEntries((currentEntries) => [savedEntry, ...currentEntries])
-    setIsFormOpen(false)
+    try {
+      const savedEntry = await createRecord<WorkEntry>('work-entries', entry)
+      setEntries((currentEntries) => [savedEntry, ...currentEntries])
+      setIsFormOpen(false)
+      setToast({ message: 'Work entry saved successfully.', variant: AlertVariant.success })
+    } catch {
+      setToast({ message: 'Work entry could not be saved.', variant: AlertVariant.danger })
+    }
   }
 
   return (
     <PageSection aria-labelledby="work-heading">
+      {toast && <ToastMessage {...toast} onClose={() => setToast(null)} />}
       <Card>
         <CardTitle>
           <Title headingLevel="h2" id="work-heading">
