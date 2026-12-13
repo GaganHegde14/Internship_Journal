@@ -39,6 +39,10 @@ describe('WorkSection', () => {
 
     await waitFor(() => expect(screen.getByText('API work')).toBeInTheDocument())
     expect(screen.getByText('Work entry saved successfully.')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Delete work entry API work' }))
+    await waitFor(() => expect(screen.queryByText('API work')).not.toBeInTheDocument())
+    expect(screen.getByText('Work entry deleted.')).toBeInTheDocument()
   })
 
   it('shows an error toast when the API save fails', async () => {

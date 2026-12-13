@@ -16,3 +16,8 @@ export async function listRecords<T>(resource: string): Promise<T[]> {
   const result = (await response.json()) as { items: T[] }
   return result.items
 }
+
+export async function deleteRecord(resource: string, id: string): Promise<void> {
+  const response = await fetch('/api/' + resource + '/' + id, { method: 'DELETE' })
+  if (!response.ok) throw new Error('Unable to delete this entry')
+}

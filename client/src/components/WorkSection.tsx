@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { AlertVariant, Button, Card, CardBody, CardTitle, Content, PageSection, Stack, StackItem, Title } from '@patternfly/react-core'
 import WorkForm from './WorkForm'
 import type { WorkEntry } from './WorkForm'
-import { createRecord, listRecords } from '../api'
+import { createRecord, deleteRecord, listRecords } from '../api'
 import ToastMessage from './ToastMessage'
 
 function WorkSection() {
@@ -22,6 +22,16 @@ function WorkSection() {
       setToast({ message: 'Work entry saved successfully.', variant: AlertVariant.success })
     } catch {
       setToast({ message: 'Work entry could not be saved.', variant: AlertVariant.danger })
+    }
+  }
+
+  async function removeWorkEntry(entry: WorkEntry) {
+    try {
+      await deleteRecord('work-entries', entry.id)
+      setEntries((currentEntries) => currentEntries.filter((item) => item.id !== entry.id))
+      setToast({ message: 'Work entry deleted.', variant: AlertVariant.success })
+    } catch {
+      setToast({ message: 'Work entry could not be deleted.', variant: AlertVariant.danger })
     }
   }
 
@@ -61,6 +71,14 @@ function WorkSection() {
                           <Content component="p">{entry.activity}</Content>
                           {entry.approach && <Content component="p">How: {entry.approach}</Content>}
                           {entry.result && <Content component="p">Result: {entry.result}</Content>}
+                          <Button
+                            variant="plain"
+                            size="sm"
+                            aria-label={'Delete work entry ' + entry.title}
+                            onClick={() => void removeWorkEntry(entry)}
+                          >
+                            Delete
+                          </Button>
                         </Content>
                       </CardBody>
                     </Card>

@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from 'express'
-import type { Collection, Db, ObjectId, WithId } from 'mongodb'
+import { ObjectId, type Collection, type Db, type WithId } from 'mongodb'
 
 type RecordDocument = Record<string, string | Date | ObjectId>
 
@@ -101,6 +101,29 @@ export function createRecordsRouter(getDb: () => Db) {
     const responseDocument = saved ?? ({ ...document, _id: result.insertedId, createdAt: now, updatedAt: now } as WithId<RecordDocument>)
     console.log('Saved ' + resource + ' in Internship_data: ' + result.insertedId.toString())
     response.status(201).json({ item: toResponse(responseDocument) })
+  })
+
+  router.delete('/:resource/:id', async (request: Request, response: Response) => {
+    const resource = Array.isArray(request.params.resource) ? request.params.resource[0] : request.params.resource
+    const id = Array.isArray(request.params.id) ? request.params.id[0] : request.params.id
+    const collection = getCollection(getDb(), resource)
+    if (!collection) {
+      response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Unknown resource' } })
+      return
+    }
+    if (!ObjectId.isValid(id)) {
+      response.status(400).json({ error: { code: 'INVALID_ID', message: 'Invalid record ID' } })
+      return
+    }
+
+    const result = await collection.deleteOne({ _id: new ObjectId(id), recordType: resource })
+    if (result.deletedCount === 0) {
+      response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Record not found' } })
+      return
+    }
+
+    console.log('Deleted ' + resource + ' from Internship_data: ' + id)
+    response.status(204).send()
   })
 
   return router

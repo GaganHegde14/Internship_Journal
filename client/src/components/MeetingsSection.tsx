@@ -14,7 +14,7 @@ import {
 } from '@patternfly/react-core'
 import MeetingForm from './MeetingForm'
 import type { Meeting } from './MeetingForm'
-import { createRecord, listRecords } from '../api'
+import { createRecord, deleteRecord, listRecords } from '../api'
 import ToastMessage from './ToastMessage'
 
 const meetingsStorageKey = 'personal-activity-journal-meetings'
@@ -56,6 +56,16 @@ function MeetingsSection() {
       setToast({ message: 'Meeting saved locally. The API is unavailable.', variant: AlertVariant.warning })
     }
     setIsFormOpen(false)
+  }
+
+  async function removeMeeting(meeting: Meeting) {
+    try {
+      await deleteRecord('meetings', meeting.id)
+      setMeetings((currentMeetings) => currentMeetings.filter((item) => item.id !== meeting.id))
+      setToast({ message: 'Meeting deleted.', variant: AlertVariant.success })
+    } catch {
+      setToast({ message: 'Meeting could not be deleted.', variant: AlertVariant.danger })
+    }
   }
 
   const matchingMeetings = useMemo(() => {
@@ -113,6 +123,14 @@ function MeetingsSection() {
                           <Content component="p">Participants: {meeting.participants}</Content>
                           {meeting.discussion && <Content component="p">Discussion: {meeting.discussion}</Content>}
                           {meeting.outcome && <Content component="p">Outcome: {meeting.outcome}</Content>}
+                          <Button
+                            variant="plain"
+                            size="sm"
+                            aria-label={'Delete meeting ' + meeting.title}
+                            onClick={() => void removeMeeting(meeting)}
+                          >
+                            Delete
+                          </Button>
                         </Content>
                       </CardBody>
                     </Card>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { AlertVariant, Button, Card, CardBody, CardTitle, Content, PageSection, Stack, StackItem, Title } from '@patternfly/react-core'
 import FutureTaskForm from './FutureTaskForm'
 import type { FutureTask } from './FutureTaskForm'
-import { createRecord, listRecords } from '../api'
+import { createRecord, deleteRecord, listRecords } from '../api'
 import ToastMessage from './ToastMessage'
 
 function FutureTasksSection() {
@@ -22,6 +22,16 @@ function FutureTasksSection() {
       setToast({ message: 'Future task saved successfully.', variant: AlertVariant.success })
     } catch {
       setToast({ message: 'Future task could not be saved.', variant: AlertVariant.danger })
+    }
+  }
+
+  async function removeFutureTask(task: FutureTask) {
+    try {
+      await deleteRecord('tasks', task.id)
+      setTasks((currentTasks) => currentTasks.filter((item) => item.id !== task.id))
+      setToast({ message: 'Future task deleted.', variant: AlertVariant.success })
+    } catch {
+      setToast({ message: 'Future task could not be deleted.', variant: AlertVariant.danger })
     }
   }
 
@@ -59,6 +69,14 @@ function FutureTasksSection() {
                           <Content component="p">Deadline: {task.deadline}</Content>
                           <Content component="p">Status: {task.status === 'planned' ? 'Planned' : 'Done'}</Content>
                           {task.details && <Content component="p">{task.details}</Content>}
+                          <Button
+                            variant="plain"
+                            size="sm"
+                            aria-label={'Delete future task ' + task.title}
+                            onClick={() => void removeFutureTask(task)}
+                          >
+                            Delete
+                          </Button>
                         </Content>
                       </CardBody>
                     </Card>

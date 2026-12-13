@@ -78,5 +78,8 @@ describe('MeetingsSection', () => {
     await user.click(screen.getByRole('button', { name: 'Save meeting' }))
 
     await waitFor(() => expect(screen.getByText('Meeting saved successfully.')).toBeInTheDocument())
+    await user.click(screen.getByRole('button', { name: 'Delete meeting Meeting 5' }))
+    await waitFor(() => expect(screen.queryByText('Meeting 5')).not.toBeInTheDocument())
+    expect(screen.getByText('Meeting deleted.')).toBeInTheDocument()
   })
 })

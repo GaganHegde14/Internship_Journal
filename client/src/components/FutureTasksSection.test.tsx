@@ -36,6 +36,10 @@ describe('FutureTasksSection', () => {
 
     await waitFor(() => expect(screen.getByText('Prepare demo')).toBeInTheDocument())
     expect(screen.getByText('Future task saved successfully.')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Delete future task Prepare demo' }))
+    await waitFor(() => expect(screen.queryByText('Prepare demo')).not.toBeInTheDocument())
+    expect(screen.getByText('Future task deleted.')).toBeInTheDocument()
   })
 
   it('shows an error toast when the API save fails', async () => {
