@@ -46,4 +46,25 @@ The client uses Vitest with jsdom and React Testing Library. Run the tests with:
 npm run test --workspace client
 ~~~
 
-Cypress will cover browser-level component, API, and end-to-end behavior after the application flow is complete.
+## Cypress tests
+
+Run these commands from the project root in PowerShell or Bash after `npm ci`.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run test:e2e` | Build the client and run API and browser tests |
+| `npm run test:component` | Mount and test React components in a browser |
+| `npm run cy:open` | Build the client and open the interactive runner |
+| `npm run typecheck` | Check client, server and Cypress TypeScript |
+
+The first E2E run downloads a MongoDB binary (about 600 MB on Windows) and caches it.
+No development server or Atlas credentials are needed. Cypress starts a temporary
+MongoDB process and a loopback Express server on a free port. Express serves the
+built client and mounts the application's records router. Restart the interactive
+runner after changing application code to rebuild the client.
+
+The Node task clears only the temporary journal collection before each test.
+The browser tests check real saves and deletes across reloads. The failure test
+simulates a 503 response. This setup does not exercise the Vite development proxy
+or Atlas connectivity. Cypress component tests use Vite 8 at the root while the
+client workspace keeps Vite 7.
