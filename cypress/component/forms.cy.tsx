@@ -5,22 +5,47 @@ import FutureTaskForm from '../../client/src/components/FutureTaskForm'
 import WorkSection from '../../client/src/components/WorkSection'
 
 describe('Journal forms', () => {
-  for (const [name, Form] of [
-    ['meeting', MeetingForm],
-    ['work', WorkForm],
-    ['task', FutureTaskForm],
+  // Run required-field and cancel behavior checks against each journal form.
+  for (const [name, Form, dateId] of [
+    ['meeting', MeetingForm, 'meeting-date'],
+    ['work', WorkForm, 'work-date'],
+    ['task', FutureTaskForm, 'task-deadline'],
   ] as const) {
     it('blocks incomplete ' + name + ' drafts and allows cancel', () => {
       mount(<Form onSave={cy.stub().as('save')} onCancel={cy.stub().as('cancel')} />)
       cy.get('label[for="' + name + '-title"]').should('be.visible')
+      cy.get('button[type="submit"]').click()
+      cy.focused().should('have.id', name + '-title').and(($input) => {
+        const input = $input[0] as HTMLInputElement
+        expect(input.validity.valueMissing).to.equal(true)
+        expect(input.validationMessage).not.to.equal('')
+      })
+      cy.get('@save').should('not.have.been.called')
       cy.get('#' + name + '-title').type('Unfinished draft')
       cy.get('button[type="submit"]').click()
+      cy.focused().should('have.id', dateId).and(($input) => {
+        const input = $input[0] as HTMLInputElement
+        expect(input.validity.valueMissing).to.equal(true)
+        expect(input.validationMessage).not.to.equal('')
+      })
       cy.get('@save').should('not.have.been.called')
       cy.contains('button', 'Cancel').click()
       cy.get('@cancel').should('have.been.calledOnce')
     })
   }
 
+  // Intentionally failing learning example: whitespace is rejected without feedback.
+  it('shows an error when the meeting title contains only spaces', () => {
+    mount(<MeetingForm onSave={cy.stub().as('save')} onCancel={cy.stub()} />)
+    cy.get('#meeting-title').type('   ')
+    cy.get('#meeting-date').type('2026-12-15')
+    cy.get('#meeting-participants').type('Sam')
+    cy.contains('button', 'Save meeting').click()
+    cy.get('@save').should('not.have.been.called')
+    cy.contains('Enter a meeting title.').should('be.visible')
+  })
+
+  // Verify a work draft stays open and retains entered values during and after a failed save.
   it('retains the work draft while saving and after a failure', () => {
     cy.intercept('GET', '/api/work-entries', { items: [] })
     let started = false

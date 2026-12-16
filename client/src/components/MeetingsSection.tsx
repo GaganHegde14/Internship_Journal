@@ -4,6 +4,7 @@ import {
   AlertVariant,
   Card,
   CardBody,
+  CardFooter,
   CardTitle,
   Content,
   PageSection,
@@ -123,16 +124,18 @@ function MeetingsSection() {
                           <Content component="p">Participants: {meeting.participants}</Content>
                           {meeting.discussion && <Content component="p">Discussion: {meeting.discussion}</Content>}
                           {meeting.outcome && <Content component="p">Outcome: {meeting.outcome}</Content>}
-                          <Button
-                            variant="plain"
-                            size="sm"
-                            aria-label={'Delete meeting ' + meeting.title}
-                            onClick={() => void removeMeeting(meeting)}
-                          >
-                            Delete
-                          </Button>
                         </Content>
                       </CardBody>
+                      <CardFooter>
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          aria-label={'Delete meeting ' + meeting.title}
+                          onClick={() => void removeMeeting(meeting)}
+                        >
+                          Delete
+                        </Button>
+                      </CardFooter>
                     </Card>
                   </StackItem>
                 ))

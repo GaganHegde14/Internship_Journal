@@ -34,7 +34,7 @@ function MeetingForm({ onCancel, onSave }: MeetingFormProps) {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    // PatternFly forms disable browser validation, so check required values here.
+    // Keep the trimmed-value check because browser validation accepts spaces.
     if (!title.trim() || !meetingDate || !participants.trim()) return
 
     onSave({
@@ -49,7 +49,7 @@ function MeetingForm({ onCancel, onSave }: MeetingFormProps) {
   }
 
   return (
-    <Form onSubmit={handleSubmit}>
+    <Form noValidate={false} onSubmit={handleSubmit}>
       <FormGroup label="Meeting title" fieldId="meeting-title" isRequired>
         <TextInput
           id="meeting-title"

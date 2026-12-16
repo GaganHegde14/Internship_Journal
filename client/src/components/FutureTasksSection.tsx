@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertVariant, Button, Card, CardBody, CardTitle, Content, PageSection, Stack, StackItem, Title } from '@patternfly/react-core'
+import { AlertVariant, Button, Card, CardBody, CardFooter, CardTitle, Content, PageSection, Stack, StackItem, Title } from '@patternfly/react-core'
 import FutureTaskForm from './FutureTaskForm'
 import type { FutureTask } from './FutureTaskForm'
 import { createRecord, deleteRecord, listRecords } from '../api'
@@ -69,16 +69,18 @@ function FutureTasksSection() {
                           <Content component="p">Deadline: {task.deadline}</Content>
                           <Content component="p">Status: {task.status === 'planned' ? 'Planned' : 'Done'}</Content>
                           {task.details && <Content component="p">{task.details}</Content>}
-                          <Button
-                            variant="plain"
-                            size="sm"
-                            aria-label={'Delete future task ' + task.title}
-                            onClick={() => void removeFutureTask(task)}
-                          >
-                            Delete
-                          </Button>
                         </Content>
                       </CardBody>
+                      <CardFooter>
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          aria-label={'Delete future task ' + task.title}
+                          onClick={() => void removeFutureTask(task)}
+                        >
+                          Delete
+                        </Button>
+                      </CardFooter>
                     </Card>
                   </StackItem>
                 ))

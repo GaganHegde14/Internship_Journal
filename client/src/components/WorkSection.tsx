@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertVariant, Button, Card, CardBody, CardTitle, Content, PageSection, Stack, StackItem, Title } from '@patternfly/react-core'
+import { AlertVariant, Button, Card, CardBody, CardFooter, CardTitle, Content, PageSection, Stack, StackItem, Title } from '@patternfly/react-core'
 import WorkForm from './WorkForm'
 import type { WorkEntry } from './WorkForm'
 import { createRecord, deleteRecord, listRecords } from '../api'
@@ -71,16 +71,18 @@ function WorkSection() {
                           <Content component="p">{entry.activity}</Content>
                           {entry.approach && <Content component="p">How: {entry.approach}</Content>}
                           {entry.result && <Content component="p">Result: {entry.result}</Content>}
-                          <Button
-                            variant="plain"
-                            size="sm"
-                            aria-label={'Delete work entry ' + entry.title}
-                            onClick={() => void removeWorkEntry(entry)}
-                          >
-                            Delete
-                          </Button>
                         </Content>
                       </CardBody>
+                      <CardFooter>
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          aria-label={'Delete work entry ' + entry.title}
+                          onClick={() => void removeWorkEntry(entry)}
+                        >
+                          Delete
+                        </Button>
+                      </CardFooter>
                     </Card>
                   </StackItem>
                 ))

@@ -52,7 +52,7 @@ function WorkForm({ onCancel, onSave }: WorkFormProps) {
   }
 
   return (
-    <Form onSubmit={handleSubmit}>
+    <Form noValidate={false} onSubmit={handleSubmit}>
       <FormGroup label="Work title" fieldId="work-title" isRequired>
         <TextInput
           id="work-title"

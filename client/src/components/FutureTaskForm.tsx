@@ -46,7 +46,7 @@ function FutureTaskForm({ onCancel, onSave }: FutureTaskFormProps) {
   }
 
   return (
-    <Form onSubmit={handleSubmit}>
+    <Form noValidate={false} onSubmit={handleSubmit}>
       <FormGroup label="Task title" fieldId="task-title" isRequired>
         <TextInput
           id="task-title"
